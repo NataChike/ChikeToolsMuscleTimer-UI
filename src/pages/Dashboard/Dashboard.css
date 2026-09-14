@@ -1,0 +1,41 @@
+.progress {
+    width: 100%;
+    height: 16px;
+    background: #ddd;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    transition: width 0.3s linear;
+}
+
+.progress-bar-work {
+    background: #FFC864 !important;
+}
+
+.progress-bar-rest {
+    background: #725995 !important;
+}
+
+.work-status {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.work-status > .card {
+    flex: 0 0 calc((100% - 0.5rem) / 2);
+    width: calc((100% - 0.5rem) / 2);
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.memo {
+    height: 30vh;
+}
+
+.memo-text {
+    font-size: 1.2rem;
+    line-height: 1.6;
+}
