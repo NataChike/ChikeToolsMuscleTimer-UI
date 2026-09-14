@@ -17,7 +17,7 @@ export default function Dashboard() {
     const [isMenuListModalOpen, setIsMenuListModalOpen] =
         useState(false);
 
-    const [activeMenu, setActiveMenu] =
+    const [activeMenu] =
         useState<WorkoutMenu | null>(
             () => getActiveMenu()
         );
@@ -46,16 +46,6 @@ export default function Dashboard() {
      */
     const nextStep =
         activeMenu?.steps[currentStepIndex + 1];
-
-    /*
-     * メニュー選択
-     */
-    const handleSelectMenu = (
-        menu: WorkoutMenu
-    ) => {
-        setActiveMenu(menu);
-        setIsMenuListModalOpen(false);
-    };
 
     /*
      * 表示するタイトル
