@@ -1,9 +1,19 @@
-import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import {
+    useEffect,
+    useState,
+} from "react";
+
+import {
+    useLocation,
+    useNavigate,
+} from "react-router-dom";
+
 import TimerForm, {
     type TimerFormValues,
 } from "../../components/layout/TimerForm/TimerForm";
+
 import MenuListModal from "../../components/layout/MenuListModal/MenuListModal";
+
 import {
     addMenu,
     setActiveMenu,
@@ -11,45 +21,53 @@ import {
     type WorkoutMenu,
 } from "../../utils/menuStorage";
 
+const EMPTY_TIMER_VALUES: TimerFormValues = {
+    name: "",
+    sets: 1,
+    restMinutes: 0,
+    restSeconds: 0,
+    steps: [],
+};
 
 export default function Setting() {
     const navigate = useNavigate();
     const location = useLocation();
 
-    const editMenu = location.state?.editMenu as WorkoutMenu | undefined;
+    const editMenu =
+        location.state?.editMenu as
+        | WorkoutMenu
+        | undefined;
+
     const [
         isMenuListModalOpen,
         setIsMenuListModalOpen,
     ] = useState(false);
 
-const [timerValues, setTimerValues] =
-    useState<TimerFormValues>({
-        name: "",
-        sets: 1,
-        restMinutes: 0,
-        restSeconds: 0,
-        steps: [],
-    });
+    const [
+        timerValues,
+        setTimerValues,
+    ] = useState<TimerFormValues>(
+        EMPTY_TIMER_VALUES
+    );
 
-    const [formKey, setFormKey] = useState(0);
-
+    /**
+     * 編集対象メニューをフォームへ反映
+     */
     useEffect(() => {
         if (editMenu) {
             setTimerValues({
                 name: editMenu.name,
                 sets: editMenu.sets,
-                restMinutes: editMenu.restMinutes,
-                restSeconds: editMenu.restSeconds,
+                restMinutes:
+                    editMenu.restMinutes,
+                restSeconds:
+                    editMenu.restSeconds,
                 steps: editMenu.steps,
             });
         } else {
-            setTimerValues({
-                name: "",
-                sets: 1,
-                restMinutes: 0,
-                restSeconds: 0,
-                steps: [],
-            });
+            setTimerValues(
+                EMPTY_TIMER_VALUES
+            );
         }
     }, [editMenu?.id]);
 
@@ -57,25 +75,39 @@ const [timerValues, setTimerValues] =
      * 現在の設定をタイマーへ適用
      */
     const handleApplyTimer = () => {
-        if (!timerValues.name.trim()) {
-            alert("ワークアウト名を入力してください。");
+        if (
+            !timerValues.name.trim()
+        ) {
+            alert(
+                "ワークアウト名を入力してください。"
+            );
             return;
         }
 
-        if (timerValues.steps.length === 0) {
-            alert("ステップを1つ以上追加してください。");
+        if (
+            timerValues.steps.length ===
+            0
+        ) {
+            alert(
+                "ステップを1つ以上追加してください。"
+            );
             return;
         }
 
-        const menu = {
+        const menu: WorkoutMenu = {
             id: "temporary",
-            name: timerValues.name.trim(),
+            name:
+                timerValues.name.trim(),
             sets: timerValues.sets,
-            restMinutes: timerValues.restMinutes,
-            restSeconds: timerValues.restSeconds,
+            restMinutes:
+                timerValues.restMinutes,
+            restSeconds:
+                timerValues.restSeconds,
             steps: timerValues.steps,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
+            createdAt:
+                new Date().toISOString(),
+            updatedAt:
+                new Date().toISOString(),
         };
 
         setActiveMenu(menu);
@@ -84,62 +116,97 @@ const [timerValues, setTimerValues] =
     };
 
     /**
-     * メニュー一覧から選択したメニューを
-     * 設定フォームへ反映
+     * メニュー一覧からフォームへ反映
      */
-    const handleSelectMenu = (menu: WorkoutMenu) => {
+    const handleSelectMenu = (
+        menu: WorkoutMenu
+    ) => {
         setTimerValues({
             name: menu.name,
             sets: menu.sets,
-            restMinutes: menu.restMinutes,
-            restSeconds: menu.restSeconds,
+            restMinutes:
+                menu.restMinutes,
+            restSeconds:
+                menu.restSeconds,
             steps: menu.steps,
         });
 
-        setFormKey((prev) => prev + 1);
         setIsMenuListModalOpen(false);
     };
 
     /**
-     * 現在の設定をメニューとして保存
+     * メニュー保存・更新
      */
     const handleSaveMenu = () => {
-        if (!timerValues.name.trim()) {
-            alert("ワークアウト名を入力してください。");
+        if (
+            !timerValues.name.trim()
+        ) {
+            alert(
+                "ワークアウト名を入力してください。"
+            );
             return;
         }
 
-        if (timerValues.steps.length === 0) {
-            alert("ステップを1つ以上追加してください。");
+        if (
+            timerValues.steps.length ===
+            0
+        ) {
+            alert(
+                "ステップを1つ以上追加してください。"
+            );
             return;
         }
 
         const values = {
-            name: timerValues.name.trim(),
+            name:
+                timerValues.name.trim(),
             sets: timerValues.sets,
-            restMinutes: timerValues.restMinutes,
-            restSeconds: timerValues.restSeconds,
+            restMinutes:
+                timerValues.restMinutes,
+            restSeconds:
+                timerValues.restSeconds,
             steps: timerValues.steps,
         };
 
         if (editMenu) {
-            updateMenu(editMenu.id, values);
-            alert("メニューを更新しました。");
+            updateMenu(
+                editMenu.id,
+                values
+            );
+
+            alert(
+                "メニューを更新しました。"
+            );
         } else {
             addMenu(values);
-            alert("メニューを保存しました。");
+
+            alert(
+                "メニューを保存しました。"
+            );
         }
     };
 
+    /**
+     * 新規メニュー作成
+     */
     const handleCreateMenu = () => {
+        setTimerValues(
+            EMPTY_TIMER_VALUES
+        );
+
         navigate("/setting", {
             state: {
-            editMenu: null,
+                editMenu: null,
             },
         });
     };
 
-    const handleEditMenu = (menu: WorkoutMenu) => {
+    /**
+     * メニュー編集
+     */
+    const handleEditMenu = (
+        menu: WorkoutMenu
+    ) => {
         navigate("/setting", {
             state: {
                 editMenu: menu,
@@ -155,7 +222,9 @@ const [timerValues, setTimerValues] =
                 <div className="setting-header d-flex justify-content-between mb-2">
                     <button
                         className="ctBtn grayBtn"
-                        onClick={() => navigate("/")}
+                        onClick={() =>
+                            navigate("/")
+                        }
                     >
                         <i className="bi bi-arrow-left me-1" />
                         ダッシュボードに戻る
@@ -164,7 +233,9 @@ const [timerValues, setTimerValues] =
                     <button
                         className="ctBtn purpleBtn"
                         onClick={() =>
-                            setIsMenuListModalOpen(true)
+                            setIsMenuListModalOpen(
+                                true
+                            )
                         }
                     >
                         メニュー一覧
@@ -176,34 +247,53 @@ const [timerValues, setTimerValues] =
                 </h2>
 
                 <TimerForm
-                    key={`${editMenu?.id ?? "new"}-${formKey}`}
-                    initialValues={timerValues}
-                    onChange={setTimerValues}
+                    values={
+                        timerValues
+                    }
+                    onChange={
+                        setTimerValues
+                    }
                 />
 
                 <div className="setting-footer d-flex gap-2">
                     <button
                         className="ctBtn purpleBtn"
-                        onClick={handleApplyTimer}
+                        onClick={
+                            handleApplyTimer
+                        }
                     >
                         タイマー適用
                     </button>
 
                     <button
                         className="ctBtn purpleBtn"
-                        onClick={handleSaveMenu}
+                        onClick={
+                            handleSaveMenu
+                        }
                     >
-                        {editMenu ? "メニュー更新" : "メニュー追加"}
+                        {editMenu
+                            ? "メニュー更新"
+                            : "メニュー追加"}
                     </button>
                 </div>
             </div>
 
             {isMenuListModalOpen && (
                 <MenuListModal
-                    onClose={() => setIsMenuListModalOpen(false)}
-                    onSelect={handleSelectMenu}
-                    onEdit={handleEditMenu}
-                    onCreate={handleCreateMenu}
+                    onClose={() =>
+                        setIsMenuListModalOpen(
+                            false
+                        )
+                    }
+                    onSelect={
+                        handleSelectMenu
+                    }
+                    onEdit={
+                        handleEditMenu
+                    }
+                    onCreate={
+                        handleCreateMenu
+                    }
                 />
             )}
         </>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+
 import { DragDropProvider } from "@dnd-kit/react";
 import {
     PointerActivationConstraints,
@@ -18,80 +19,29 @@ export type TimerFormValues = {
 };
 
 type TimerFormProps = {
-    initialValues?: TimerFormValues;
-    onChange?: (values: TimerFormValues) => void;
+    values: TimerFormValues;
+    onChange: (values: TimerFormValues) => void;
 };
 
 export default function TimerForm({
-    initialValues,
+    values,
     onChange,
 }: TimerFormProps) {
-    const [showStepModal, setShowStepModal] = useState(false);
+    const [showStepModal, setShowStepModal] =
+        useState(false);
 
-    const [name, setName] = useState(
-        initialValues?.name ?? ""
-    );
-
-    const [sets, setSets] = useState(
-        initialValues?.sets ?? 1
-    );
-
-    const [restMinutes, setRestMinutes] = useState(
-        initialValues?.restMinutes ?? 0
-    );
-
-    const [restSeconds, setRestSeconds] = useState(
-        initialValues?.restSeconds ?? 0
-    );
-
-    const [steps, setSteps] = useState<Step[]>(
-        initialValues?.steps ?? []
-    );
-
-    // 現在編集しているステップ
     const [editingStep, setEditingStep] =
         useState<Step | null>(null);
 
-    const notifyChange = (
-        nextValues: Partial<TimerFormValues>
+    /**
+     * フォームの一部を更新
+     */
+    const updateValues = (
+        updates: Partial<TimerFormValues>
     ) => {
-        const values: TimerFormValues = {
-            name,
-            sets,
-            restMinutes,
-            restSeconds,
-            steps,
-            ...nextValues,
-        };
-
-        onChange?.(values);
-    };
-
-    const handleNameChange = (value: string) => {
-        setName(value);
-        notifyChange({ name: value });
-    };
-
-    const handleSetsChange = (value: number) => {
-        setSets(value);
-        notifyChange({ sets: value });
-    };
-
-    const handleRestMinutesChange = (
-        value: number
-    ) => {
-        setRestMinutes(value);
-        notifyChange({
-            restMinutes: value,
-        });
-    };
-
-    const handleRestSecondsChange = (
-        value: number
-    ) => {
-        setRestSeconds(value);
-        notifyChange({
-            restSeconds: value,
+        onChange({
+            ...values,
+            ...updates,
         });
     };
 
@@ -123,52 +73,45 @@ export default function TimerForm({
             return;
         }
 
-        const newSteps = steps.filter(
+        const newSteps = values.steps.filter(
             (step) => step.id !== id
         );
 
-        setSteps(newSteps);
-        notifyChange({
+        updateValues({
             steps: newSteps,
         });
     };
 
     /**
-     * ステップ保存
-     *
-     * editingStep があれば編集、
-     * なければ新規追加
+     * ステップ追加・編集
      */
     const handleSaveStep = (
-        values: StepFormValues
+        stepValues: StepFormValues
     ) => {
         let newSteps: Step[];
 
         if (editingStep) {
-            // 既存ステップを編集
-            newSteps = steps.map((step) =>
+            newSteps = values.steps.map((step) =>
                 step.id === editingStep.id
                     ? {
                         ...step,
-                        ...values,
+                        ...stepValues,
                     }
                     : step
             );
         } else {
-            // 新しいステップを追加
             const newStep: Step = {
                 id: crypto.randomUUID(),
-                ...values,
+                ...stepValues,
             };
 
             newSteps = [
-                ...steps,
+                ...values.steps,
                 newStep,
             ];
         }
 
-        setSteps(newSteps);
-        notifyChange({
+        updateValues({
             steps: newSteps,
         });
 
@@ -176,13 +119,16 @@ export default function TimerForm({
         setEditingStep(null);
     };
 
+    /**
+     * ステップモーダルを閉じる
+     */
     const handleCloseStepModal = () => {
         setShowStepModal(false);
         setEditingStep(null);
     };
 
     /**
-     * ステップ並び替え完了
+     * ドラッグ終了
      */
     const handleDragEnd = (event: any) => {
         if (event.canceled) {
@@ -203,24 +149,34 @@ export default function TimerForm({
             return;
         }
 
-        const oldIndex = steps.findIndex(
-            (step) => step.id === sourceId
-        );
+        const oldIndex =
+            values.steps.findIndex(
+                (step) =>
+                    step.id === sourceId
+            );
 
-        const newIndex = steps.findIndex(
-            (step) => step.id === targetId
-        );
+        const newIndex =
+            values.steps.findIndex(
+                (step) =>
+                    step.id === targetId
+            );
 
-        if (oldIndex === -1 || newIndex === -1) {
+        if (
+            oldIndex === -1 ||
+            newIndex === -1
+        ) {
             return;
         }
 
-        const updated = [...steps];
+        const updated = [
+            ...values.steps,
+        ];
 
-        const [movedStep] = updated.splice(
-            oldIndex,
-            1
-        );
+        const [movedStep] =
+            updated.splice(
+                oldIndex,
+                1
+            );
 
         if (!movedStep) {
             return;
@@ -232,9 +188,7 @@ export default function TimerForm({
             movedStep
         );
 
-        setSteps(updated);
-
-        notifyChange({
+        updateValues({
             steps: updated,
         });
     };
@@ -250,11 +204,11 @@ export default function TimerForm({
                     <input
                         type="text"
                         className="form-control"
-                        value={name}
+                        value={values.name}
                         onChange={(e) =>
-                            handleNameChange(
-                                e.target.value
-                            )
+                            updateValues({
+                                name: e.target.value,
+                            })
                         }
                     />
                 </div>
@@ -269,13 +223,13 @@ export default function TimerForm({
                         className="form-control"
                         min="1"
                         max="99"
-                        value={sets}
+                        value={values.sets}
                         onChange={(e) =>
-                            handleSetsChange(
-                                Number(
+                            updateValues({
+                                sets: Number(
                                     e.target.value
-                                )
-                            )
+                                ),
+                            })
                         }
                     />
                 </div>
@@ -291,13 +245,16 @@ export default function TimerForm({
                             min="0"
                             max="99"
                             className="form-control"
-                            value={restMinutes}
+                            value={
+                                values.restMinutes
+                            }
                             onChange={(e) =>
-                                handleRestMinutesChange(
-                                    Number(
-                                        e.target.value
-                                    )
-                                )
+                                updateValues({
+                                    restMinutes:
+                                        Number(
+                                            e.target.value
+                                        ),
+                                })
                             }
                         />
 
@@ -310,13 +267,16 @@ export default function TimerForm({
                             min="0"
                             max="59"
                             className="form-control"
-                            value={restSeconds}
+                            value={
+                                values.restSeconds
+                            }
                             onChange={(e) =>
-                                handleRestSecondsChange(
-                                    Number(
-                                        e.target.value
-                                    )
-                                )
+                                updateValues({
+                                    restSeconds:
+                                        Number(
+                                            e.target.value
+                                        ),
+                                })
                             }
                         />
 
@@ -330,15 +290,13 @@ export default function TimerForm({
                     <button
                         type="button"
                         className="ctBtn w-100 yellowBtn"
-                        onClick={
-                            handleAddStep
-                        }
+                        onClick={handleAddStep}
                     >
                         ステップ追加
                     </button>
                 </div>
 
-                {steps.length > 0 && (
+                {values.steps.length > 0 && (
                     <DragDropProvider
                         sensors={(defaults) => [
                             ...defaults.filter(
@@ -351,12 +309,6 @@ export default function TimerForm({
                                 activationConstraints(
                                     event
                                 ) {
-                                    /*
-                                     * スマホ
-                                     *
-                                     * 300ms長押しで
-                                     * ドラッグ開始
-                                     */
                                     if (
                                         event.pointerType ===
                                         "touch"
@@ -371,12 +323,6 @@ export default function TimerForm({
                                         ];
                                     }
 
-                                    /*
-                                     * PC
-                                     *
-                                     * マウスを4px動かすと
-                                     * ドラッグ開始
-                                     */
                                     return [
                                         new PointerActivationConstraints.Distance(
                                             {
@@ -392,7 +338,7 @@ export default function TimerForm({
                         }
                     >
                         <div className="step-card-list mb-3">
-                            {steps.map(
+                            {values.steps.map(
                                 (
                                     step,
                                     index
@@ -429,12 +375,14 @@ export default function TimerForm({
                     initialValues={
                         editingStep
                             ? {
-                                name: editingStep.name,
+                                name:
+                                    editingStep.name,
                                 minutes:
                                     editingStep.minutes,
                                 seconds:
                                     editingStep.seconds,
-                                memo: editingStep.memo,
+                                memo:
+                                    editingStep.memo,
                                 restMinutes:
                                     editingStep.restMinutes,
                                 restSeconds:
