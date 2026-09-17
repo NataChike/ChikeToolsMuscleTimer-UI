@@ -19,6 +19,7 @@ type StepCardProps = {
     step: Step;
     index: number;
     onEdit: () => void;
+    onCopy: () => void;
     onDelete: () => void;
 };
 
@@ -26,6 +27,7 @@ export default function StepCard({
     step,
     index,
     onEdit,
+    onCopy,
     onDelete,
 }: StepCardProps) {
     const {
@@ -110,7 +112,16 @@ export default function StepCard({
                 >
                     編集
                 </button>
-
+                <button
+                    type="button"
+                    className="ctBtn ctBtnOutlineYellow ctBtnSm"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        onCopy();
+                    }}
+                >
+                    コピー
+                </button>
                 <button
                     type="button"
                     className="ctBtn ctBtnOutlineRed ctBtnSm"

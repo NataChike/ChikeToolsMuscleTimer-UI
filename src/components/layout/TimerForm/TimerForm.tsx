@@ -83,6 +83,43 @@ export default function TimerForm({
     };
 
     /**
+     * ステップコピー
+     */
+    const handleCopyStep = (id: string) => {
+        const index = values.steps.findIndex(
+            (step) => step.id === id
+        );
+
+        if (index === -1) {
+            return;
+        }
+
+        const originalStep = values.steps[index];
+
+        if (!originalStep) {
+            return;
+        }
+
+        const copiedStep: Step = {
+            ...originalStep,
+            id: crypto.randomUUID(),
+        };
+
+        const newSteps = [...values.steps];
+
+        // コピー元の直後に挿入
+        newSteps.splice(
+            index + 1,
+            0,
+            copiedStep
+        );
+
+        updateValues({
+            steps: newSteps,
+        });
+    };
+
+    /**
      * ステップ追加・編集
      */
     const handleSaveStep = (
@@ -328,19 +365,14 @@ export default function TimerForm({
                                     index
                                 ) => (
                                     <StepCard
-                                        key={
-                                            step.id
-                                        }
-                                        step={
-                                            step
-                                        }
-                                        index={
-                                            index
-                                        }
+                                        key={step.id}
+                                        step={step}
+                                        index={index}
                                         onEdit={() =>
-                                            handleEditStep(
-                                                step
-                                            )
+                                            handleEditStep(step)
+                                        }
+                                        onCopy={() =>
+                                            handleCopyStep(step.id)
                                         }
                                         onDelete={() =>
                                             handleDeleteStep(

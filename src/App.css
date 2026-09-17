@@ -143,6 +143,26 @@ body {
     color: #565E64;
 }
 
+/* ctBtnOutlineYellow */
+.ctBtnOutlineYellow {
+    background-color: transparent;
+    border-color: #FFC864;
+    color: #D99A2B;
+    font-weight: bold;
+}
+
+.ctBtnOutlineYellow:hover {
+    background-color: #FFF4DF;
+    border-color: #F0B852;
+    color: #C98A20;
+}
+
+.ctBtnOutlineYellow:active {
+    background-color: #FFE8BD;
+    border-color: #E5AA45;
+    color: #B97A16;
+}
+
 /* Responsive */
 @media (max-width: 767.98px) {
 
