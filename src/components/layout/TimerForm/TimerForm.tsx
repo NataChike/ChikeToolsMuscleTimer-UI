@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { DragDropProvider } from "@dnd-kit/react";
 import {
     PointerActivationConstraints,
@@ -51,18 +51,6 @@ export default function TimerForm({
     // 現在編集しているステップ
     const [editingStep, setEditingStep] =
         useState<Step | null>(null);
-
-    useEffect(() => {
-        setName(initialValues?.name ?? "");
-        setSets(initialValues?.sets ?? 1);
-        setRestMinutes(
-            initialValues?.restMinutes ?? 0
-        );
-        setRestSeconds(
-            initialValues?.restSeconds ?? 0
-        );
-        setSteps(initialValues?.steps ?? []);
-    }, [initialValues]);
 
     const notifyChange = (
         nextValues: Partial<TimerFormValues>
@@ -201,11 +189,8 @@ export default function TimerForm({
             return;
         }
 
-        const source =
-            event.operation.source;
-
-        const target =
-            event.operation.target;
+        const source = event.operation.source;
+        const target = event.operation.target;
 
         if (!source || !target) {
             return;
@@ -218,49 +203,39 @@ export default function TimerForm({
             return;
         }
 
-        setSteps((prev) => {
-            const oldIndex =
-                prev.findIndex(
-                    (step) =>
-                        step.id === sourceId
-                );
+        const oldIndex = steps.findIndex(
+            (step) => step.id === sourceId
+        );
 
-            const newIndex =
-                prev.findIndex(
-                    (step) =>
-                        step.id === targetId
-                );
+        const newIndex = steps.findIndex(
+            (step) => step.id === targetId
+        );
 
-            if (
-                oldIndex === -1 ||
-                newIndex === -1
-            ) {
-                return prev;
-            }
+        if (oldIndex === -1 || newIndex === -1) {
+            return;
+        }
 
-            const updated = [...prev];
+        const updated = [...steps];
 
-            const [movedStep] =
-                updated.splice(
-                    oldIndex,
-                    1
-                );
+        const [movedStep] = updated.splice(
+            oldIndex,
+            1
+        );
 
-            if (!movedStep) {
-                return prev;
-            }
+        if (!movedStep) {
+            return;
+        }
 
-            updated.splice(
-                newIndex,
-                0,
-                movedStep
-            );
+        updated.splice(
+            newIndex,
+            0,
+            movedStep
+        );
 
-            notifyChange({
-                steps: updated,
-            });
+        setSteps(updated);
 
-            return updated;
+        notifyChange({
+            steps: updated,
         });
     };
 

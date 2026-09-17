@@ -31,6 +31,8 @@ const [timerValues, setTimerValues] =
         steps: [],
     });
 
+    const [formKey, setFormKey] = useState(0);
+
     useEffect(() => {
         if (editMenu) {
             setTimerValues({
@@ -94,6 +96,7 @@ const [timerValues, setTimerValues] =
             steps: menu.steps,
         });
 
+        setFormKey((prev) => prev + 1);
         setIsMenuListModalOpen(false);
     };
 
@@ -173,7 +176,7 @@ const [timerValues, setTimerValues] =
                 </h2>
 
                 <TimerForm
-                    key={editMenu?.id ?? "new"}
+                    key={`${editMenu?.id ?? "new"}-${formKey}`}
                     initialValues={timerValues}
                     onChange={setTimerValues}
                 />
