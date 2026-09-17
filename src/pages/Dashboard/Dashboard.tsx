@@ -136,7 +136,7 @@ export default function Dashboard() {
     const handleEditMenu = (menu: WorkoutMenu) => {
         navigate("/setting", {
             state: {
-            editMenu: menu,
+                editMenu: menu,
             },
         });
     };
@@ -193,11 +193,10 @@ export default function Dashboard() {
 
                     <div className="progress">
                         <div
-                            className={`progress-bar ${
-                                status === "work" || status === "idle"? "progress-bar-work" :
-                                status === "stepRest" || status === "rest" || status==="finished" ? "progress-bar-rest" :
-                                ""
-                            }`}
+                            className={`progress-bar ${status === "work" || status === "idle" ? "progress-bar-work" :
+                                    status === "stepRest" || status === "rest" || status === "finished" ? "progress-bar-rest" :
+                                        ""
+                                }`}
                             style={{
                                 width: `${percentage}%`,
                             }}
@@ -235,13 +234,13 @@ export default function Dashboard() {
                     <p className="memo-text mb-0">
                         {!activeMenu
                             ? "タイマーを設定、もしくはメニューを選択してください。"
-                                : status === "stepRest"
-                                    ? "次のステップに向けて休憩してください"
-                                        : status === "rest"
-                                            ? "次のセットに向けて休憩してください"
-                                                : status === "finished"
-                                                    ? "トレーニング完了！"
-                                                        : ""}
+                            : status === "stepRest"
+                                ? "次のステップに向けて休憩してください"
+                                : status === "rest"
+                                    ? "次のセットに向けて休憩してください"
+                                    : status === "finished"
+                                        ? "トレーニング完了！"
+                                        : currentStep?.memo?.trim() || ""}
                     </p>
                 </div>
 
