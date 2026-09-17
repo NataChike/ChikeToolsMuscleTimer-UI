@@ -1,16 +1,42 @@
 .step-card {
-    cursor: grab;
-    user-select: none;
-}
-
-.step-card:active {
-    cursor: grabbing;
+    position: relative;
 }
 
 .step-card-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 auto;
+
+    padding: 0.35rem;
+
+    border: 0;
+    background: transparent;
+
     font-size: 1.1rem;
     color: var(--muted);
     line-height: 1;
+
+    cursor: grab;
+
+    /*
+     * スマホでドラッグ中に
+     * スクロール操作と競合するのを防ぐ
+     */
+    touch-action: none;
+
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.step-card-handle:active {
+    cursor: grabbing;
+}
+
+.step-card-dragging {
+    opacity: 0.65;
+    z-index: 1000;
 }
 
 .step-card-name {

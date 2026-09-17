@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { DragDropProvider } from "@dnd-kit/react";
+import {
+    PointerActivationConstraints,
+    PointerSensor,
+} from "@dnd-kit/dom";
+
 import StepFormModal from "../StepFormModal/StepFormModal";
 import StepCard, { type Step } from "../StepCard/StepCard";
 import type { StepFormValues } from "../StepFormModal/StepForm/StepForm";
@@ -22,29 +28,41 @@ export default function TimerForm({
 }: TimerFormProps) {
     const [showStepModal, setShowStepModal] = useState(false);
 
-    const [name, setName] = useState(initialValues?.name ?? "");
-    const [sets, setSets] = useState(initialValues?.sets ?? 1);
+    const [name, setName] = useState(
+        initialValues?.name ?? ""
+    );
+
+    const [sets, setSets] = useState(
+        initialValues?.sets ?? 1
+    );
+
     const [restMinutes, setRestMinutes] = useState(
         initialValues?.restMinutes ?? 0
     );
+
     const [restSeconds, setRestSeconds] = useState(
         initialValues?.restSeconds ?? 0
     );
+
     const [steps, setSteps] = useState<Step[]>(
         initialValues?.steps ?? []
     );
+
+    // 現在編集しているステップ
+    const [editingStep, setEditingStep] =
+        useState<Step | null>(null);
+
     useEffect(() => {
         setName(initialValues?.name ?? "");
         setSets(initialValues?.sets ?? 1);
-        setRestMinutes(initialValues?.restMinutes ?? 0);
-        setRestSeconds(initialValues?.restSeconds ?? 0);
+        setRestMinutes(
+            initialValues?.restMinutes ?? 0
+        );
+        setRestSeconds(
+            initialValues?.restSeconds ?? 0
+        );
         setSteps(initialValues?.steps ?? []);
     }, [initialValues]);
-    // 現在編集しているステップ
-    const [editingStep, setEditingStep] = useState<Step | null>(null);
-
-    const dragItemIndex = useRef<number | null>(null);
-    const dragOverItemIndex = useRef<number | null>(null);
 
     const notifyChange = (
         nextValues: Partial<TimerFormValues>
@@ -71,14 +89,22 @@ export default function TimerForm({
         notifyChange({ sets: value });
     };
 
-    const handleRestMinutesChange = (value: number) => {
+    const handleRestMinutesChange = (
+        value: number
+    ) => {
         setRestMinutes(value);
-        notifyChange({ restMinutes: value });
+        notifyChange({
+            restMinutes: value,
+        });
     };
 
-    const handleRestSecondsChange = (value: number) => {
+    const handleRestSecondsChange = (
+        value: number
+    ) => {
         setRestSeconds(value);
-        notifyChange({ restSeconds: value });
+        notifyChange({
+            restSeconds: value,
+        });
     };
 
     /**
@@ -114,7 +140,9 @@ export default function TimerForm({
         );
 
         setSteps(newSteps);
-        notifyChange({ steps: newSteps });
+        notifyChange({
+            steps: newSteps,
+        });
     };
 
     /**
@@ -123,7 +151,9 @@ export default function TimerForm({
      * editingStep があれば編集、
      * なければ新規追加
      */
-    const handleSaveStep = (values: StepFormValues) => {
+    const handleSaveStep = (
+        values: StepFormValues
+    ) => {
         let newSteps: Step[];
 
         if (editingStep) {
@@ -143,11 +173,16 @@ export default function TimerForm({
                 ...values,
             };
 
-            newSteps = [...steps, newStep];
+            newSteps = [
+                ...steps,
+                newStep,
+            ];
         }
 
         setSteps(newSteps);
-        notifyChange({ steps: newSteps });
+        notifyChange({
+            steps: newSteps,
+        });
 
         setShowStepModal(false);
         setEditingStep(null);
@@ -158,40 +193,72 @@ export default function TimerForm({
         setEditingStep(null);
     };
 
-    const handleDragStart = (index: number) => {
-        dragItemIndex.current = index;
-    };
+    /**
+     * ステップ並び替え完了
+     */
+    const handleDragEnd = (event: any) => {
+        if (event.canceled) {
+            return;
+        }
 
-    const handleDragEnter = (index: number) => {
-        dragOverItemIndex.current = index;
-    };
+        const source =
+            event.operation.source;
 
-    const handleDragEnd = () => {
-        const from = dragItemIndex.current;
-        const to = dragOverItemIndex.current;
+        const target =
+            event.operation.target;
 
-        dragItemIndex.current = null;
-        dragOverItemIndex.current = null;
+        if (!source || !target) {
+            return;
+        }
 
-        if (
-            from === null ||
-            to === null ||
-            from === to
-        ) {
+        const sourceId = source.id;
+        const targetId = target.id;
+
+        if (sourceId === targetId) {
             return;
         }
 
         setSteps((prev) => {
-            const updated = [...prev];
-            const [draggedStep] = updated.splice(from, 1);
+            const oldIndex =
+                prev.findIndex(
+                    (step) =>
+                        step.id === sourceId
+                );
 
-            if (!draggedStep) {
+            const newIndex =
+                prev.findIndex(
+                    (step) =>
+                        step.id === targetId
+                );
+
+            if (
+                oldIndex === -1 ||
+                newIndex === -1
+            ) {
                 return prev;
             }
 
-            updated.splice(to, 0, draggedStep);
+            const updated = [...prev];
 
-            notifyChange({ steps: updated });
+            const [movedStep] =
+                updated.splice(
+                    oldIndex,
+                    1
+                );
+
+            if (!movedStep) {
+                return prev;
+            }
+
+            updated.splice(
+                newIndex,
+                0,
+                movedStep
+            );
+
+            notifyChange({
+                steps: updated,
+            });
 
             return updated;
         });
@@ -210,7 +277,9 @@ export default function TimerForm({
                         className="form-control"
                         value={name}
                         onChange={(e) =>
-                            handleNameChange(e.target.value)
+                            handleNameChange(
+                                e.target.value
+                            )
                         }
                     />
                 </div>
@@ -228,7 +297,9 @@ export default function TimerForm({
                         value={sets}
                         onChange={(e) =>
                             handleSetsChange(
-                                Number(e.target.value)
+                                Number(
+                                    e.target.value
+                                )
                             )
                         }
                     />
@@ -248,7 +319,9 @@ export default function TimerForm({
                             value={restMinutes}
                             onChange={(e) =>
                                 handleRestMinutesChange(
-                                    Number(e.target.value)
+                                    Number(
+                                        e.target.value
+                                    )
                                 )
                             }
                         />
@@ -265,7 +338,9 @@ export default function TimerForm({
                             value={restSeconds}
                             onChange={(e) =>
                                 handleRestSecondsChange(
-                                    Number(e.target.value)
+                                    Number(
+                                        e.target.value
+                                    )
                                 )
                             }
                         />
@@ -280,29 +355,98 @@ export default function TimerForm({
                     <button
                         type="button"
                         className="ctBtn w-100 yellowBtn"
-                        onClick={handleAddStep}
+                        onClick={
+                            handleAddStep
+                        }
                     >
                         ステップ追加
                     </button>
                 </div>
 
                 {steps.length > 0 && (
-                    <div className="step-card-list mb-3">
-                        {steps.map((step, index) => (
-                            <StepCard
-                                key={step.id}
-                                step={step}
-                                index={index}
-                                onEdit={() => handleEditStep(step)}
-                                onDelete={() =>
-                                    handleDeleteStep(step.id)
-                                }
-                                onDragStart={handleDragStart}
-                                onDragEnter={handleDragEnter}
-                                onDragEnd={handleDragEnd}
-                            />
-                        ))}
-                    </div>
+                    <DragDropProvider
+                        sensors={(defaults) => [
+                            ...defaults.filter(
+                                (sensor) =>
+                                    sensor !==
+                                    PointerSensor
+                            ),
+
+                            PointerSensor.configure({
+                                activationConstraints(
+                                    event
+                                ) {
+                                    /*
+                                     * スマホ
+                                     *
+                                     * 300ms長押しで
+                                     * ドラッグ開始
+                                     */
+                                    if (
+                                        event.pointerType ===
+                                        "touch"
+                                    ) {
+                                        return [
+                                            new PointerActivationConstraints.Delay(
+                                                {
+                                                    value: 300,
+                                                    tolerance: 8,
+                                                }
+                                            ),
+                                        ];
+                                    }
+
+                                    /*
+                                     * PC
+                                     *
+                                     * マウスを4px動かすと
+                                     * ドラッグ開始
+                                     */
+                                    return [
+                                        new PointerActivationConstraints.Distance(
+                                            {
+                                                value: 4,
+                                            }
+                                        ),
+                                    ];
+                                },
+                            }),
+                        ]}
+                        onDragEnd={
+                            handleDragEnd
+                        }
+                    >
+                        <div className="step-card-list mb-3">
+                            {steps.map(
+                                (
+                                    step,
+                                    index
+                                ) => (
+                                    <StepCard
+                                        key={
+                                            step.id
+                                        }
+                                        step={
+                                            step
+                                        }
+                                        index={
+                                            index
+                                        }
+                                        onEdit={() =>
+                                            handleEditStep(
+                                                step
+                                            )
+                                        }
+                                        onDelete={() =>
+                                            handleDeleteStep(
+                                                step.id
+                                            )
+                                        }
+                                    />
+                                )
+                            )}
+                        </div>
+                    </DragDropProvider>
                 )}
 
                 <StepFormModal
@@ -311,8 +455,10 @@ export default function TimerForm({
                         editingStep
                             ? {
                                 name: editingStep.name,
-                                minutes: editingStep.minutes,
-                                seconds: editingStep.seconds,
+                                minutes:
+                                    editingStep.minutes,
+                                seconds:
+                                    editingStep.seconds,
                                 memo: editingStep.memo,
                                 restMinutes:
                                     editingStep.restMinutes,
@@ -321,9 +467,15 @@ export default function TimerForm({
                             }
                             : undefined
                     }
-                    isEditing={editingStep !== null}
-                    onHide={handleCloseStepModal}
-                    onSave={handleSaveStep}
+                    isEditing={
+                        editingStep !== null
+                    }
+                    onHide={
+                        handleCloseStepModal
+                    }
+                    onSave={
+                        handleSaveStep
+                    }
                 />
             </div>
         </>

@@ -1,3 +1,7 @@
+import {
+    useSortable,
+} from "@dnd-kit/react/sortable";
+
 import { formatTime } from "../../../utils/formatTime";
 import "./StepCard.css";
 
@@ -16,9 +20,6 @@ type StepCardProps = {
     index: number;
     onEdit: () => void;
     onDelete: () => void;
-    onDragStart: (index: number) => void;
-    onDragEnter: (index: number) => void;
-    onDragEnd: () => void;
 };
 
 export default function StepCard({
@@ -26,31 +27,47 @@ export default function StepCard({
     index,
     onEdit,
     onDelete,
-    onDragStart,
-    onDragEnter,
-    onDragEnd,
 }: StepCardProps) {
+    const {
+        ref,
+        handleRef,
+        isDragging,
+    } = useSortable({
+        id: step.id,
+        index,
+    });
+
     const totalSeconds =
-        step.minutes * 60 + step.seconds;
+        step.minutes * 60 +
+        step.seconds;
 
     const restTotalSeconds =
-        step.restMinutes * 60 + step.restSeconds;
+        step.restMinutes * 60 +
+        step.restSeconds;
 
     return (
         <div
-            className="step-card card mb-2"
-            draggable
-            onDragStart={() => onDragStart(index)}
-            onDragEnter={() => onDragEnter(index)}
-            onDragEnd={onDragEnd}
-            onDragOver={(e) => e.preventDefault()}
+            ref={ref}
+            className={
+                `step-card card mb-2` +
+                (isDragging
+                    ? " step-card-dragging"
+                    : "")
+            }
         >
             <div className="d-flex align-items-center gap-2 p-2">
-                <i
-                    className="bi bi-list step-card-handle"
-                    aria-hidden="true"
+                <button
+                    ref={handleRef}
+                    type="button"
+                    className="step-card-handle"
+                    aria-label="長押しして並び替え"
                     title="ドラッグして並び替え"
-                />
+                >
+                    <i
+                        className="bi bi-list"
+                        aria-hidden="true"
+                    />
+                </button>
 
                 <div className="flex-grow-1 min-width-0">
                     <div className="step-card-name text-truncate">
@@ -59,17 +76,27 @@ export default function StepCard({
 
                     <div className="small text-muted">
                         <span>
-                            ステップ {formatTime(totalSeconds)}
+                            ステップ{" "}
+                            {formatTime(
+                                totalSeconds
+                            )}
                         </span>
 
-                        {restTotalSeconds > 0 && (
-                            <>
-                            <span className="mx-2">/</span>
-                            <span>
-                                休憩 {formatTime(restTotalSeconds)}
-                            </span>
-                            </>
-                        )}
+                        {restTotalSeconds >
+                            0 && (
+                                <>
+                                    <span className="mx-2">
+                                        /
+                                    </span>
+
+                                    <span>
+                                        休憩{" "}
+                                        {formatTime(
+                                            restTotalSeconds
+                                        )}
+                                    </span>
+                                </>
+                            )}
                     </div>
                 </div>
 

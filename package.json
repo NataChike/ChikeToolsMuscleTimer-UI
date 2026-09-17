@@ -10,6 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@dnd-kit/dom": "^0.5.0",
+    "@dnd-kit/react": "^0.5.0",
     "@supabase/supabase-js": "^2.110.2",
     "bootstrap": "^5.3.8",
     "bootstrap-icons": "^1.13.1",
