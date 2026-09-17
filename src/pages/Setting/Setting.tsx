@@ -247,12 +247,10 @@ export default function Setting() {
                 </h2>
 
                 <TimerForm
-                    values={
-                        timerValues
-                    }
-                    onChange={
-                        setTimerValues
-                    }
+                    values={timerValues}
+                    onChange={(values) => {
+                        setTimerValues(values);
+                    }}
                 />
 
                 <div className="setting-footer d-flex gap-2">

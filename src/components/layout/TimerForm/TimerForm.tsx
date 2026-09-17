@@ -142,41 +142,26 @@ export default function TimerForm({
             return;
         }
 
-        const sourceId = source.id;
-        const targetId = target.id;
+        // ドラッグ開始時の位置
+        const oldIndex = source.initialIndex;
 
-        if (sourceId === targetId) {
-            return;
-        }
-
-        const oldIndex =
-            values.steps.findIndex(
-                (step) =>
-                    step.id === sourceId
-            );
-
-        const newIndex =
-            values.steps.findIndex(
-                (step) =>
-                    step.id === targetId
-            );
+        // ドロップした位置
+        const newIndex = target.index;
 
         if (
-            oldIndex === -1 ||
-            newIndex === -1
+            typeof oldIndex !== "number" ||
+            typeof newIndex !== "number" ||
+            oldIndex === newIndex
         ) {
             return;
         }
 
-        const updated = [
-            ...values.steps,
-        ];
+        const updated = [...values.steps];
 
-        const [movedStep] =
-            updated.splice(
-                oldIndex,
-                1
-            );
+        const [movedStep] = updated.splice(
+            oldIndex,
+            1
+        );
 
         if (!movedStep) {
             return;
@@ -188,7 +173,8 @@ export default function TimerForm({
             movedStep
         );
 
-        updateValues({
+        onChange({
+            ...values,
             steps: updated,
         });
     };
@@ -333,9 +319,7 @@ export default function TimerForm({
                                 },
                             }),
                         ]}
-                        onDragEnd={
-                            handleDragEnd
-                        }
+                        onDragEnd={handleDragEnd}
                     >
                         <div className="step-card-list mb-3">
                             {values.steps.map(
