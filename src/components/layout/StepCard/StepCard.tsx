@@ -57,7 +57,7 @@ export default function StepCard({
                     : "")
             }
         >
-            <div className="d-flex align-items-center gap-2 p-2">
+            <div className="step-card-main">
                 <button
                     ref={handleRef}
                     type="button"
@@ -71,7 +71,7 @@ export default function StepCard({
                     />
                 </button>
 
-                <div className="flex-grow-1 min-width-0">
+                <div className="step-card-info">
                     <div className="step-card-name text-truncate">
                         {step.name}
                     </div>
@@ -79,29 +79,28 @@ export default function StepCard({
                     <div className="small text-muted">
                         <span>
                             ステップ{" "}
-                            {formatTime(
-                                totalSeconds
-                            )}
+                            {formatTime(totalSeconds)}
                         </span>
 
-                        {restTotalSeconds >
-                            0 && (
-                                <>
-                                    <span className="mx-2">
-                                        /
-                                    </span>
+                        {restTotalSeconds > 0 && (
+                            <>
+                                <span className="mx-2">
+                                    /
+                                </span>
 
-                                    <span>
-                                        休憩{" "}
-                                        {formatTime(
-                                            restTotalSeconds
-                                        )}
-                                    </span>
-                                </>
-                            )}
+                                <span>
+                                    休憩{" "}
+                                    {formatTime(
+                                        restTotalSeconds
+                                    )}
+                                </span>
+                            </>
+                        )}
                     </div>
                 </div>
+            </div>
 
+            <div className="step-card-actions">
                 <button
                     type="button"
                     className="ctBtn ctBtnOutlineGray ctBtnSm"
@@ -112,6 +111,7 @@ export default function StepCard({
                 >
                     編集
                 </button>
+
                 <button
                     type="button"
                     className="ctBtn ctBtnOutlineYellow ctBtnSm"
@@ -122,6 +122,7 @@ export default function StepCard({
                 >
                     コピー
                 </button>
+
                 <button
                     type="button"
                     className="ctBtn ctBtnOutlineRed ctBtnSm"
