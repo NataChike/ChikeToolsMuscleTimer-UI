@@ -221,7 +221,7 @@ export default function TimerForm({
             <div className="timer-form card p-4 shadow-sm mb-3">
                 <div className="mb-3">
                     <label className="form-label fw-semibold d-block">
-                        ワークアウト名
+                        メニュー名
                     </label>
 
                     <input
