@@ -4,8 +4,6 @@ import Header from "./components/layout/Header/Header";
 import SidebarLeft from "./components/layout/SidebarLeft/SidebarLeft";
 import SidebarRight from "./components/layout/SidebarRight/SidebarRight";
 import Router from "./Router";
-import "bootstrap/dist/css/bootstrap.min.css";
-import "bootstrap-icons/font/bootstrap-icons.css";
 import "./App.css";
 
 
