@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import MenuListModal from "../../components/layout/MenuListModal/MenuListModal";
@@ -15,9 +15,11 @@ import "./Dashboard.css";
 export default function Dashboard() {
     const navigate = useNavigate();
     const [isMenuListModalOpen, setIsMenuListModalOpen] = useState(false);
-    const [activeMenu] = useState<WorkoutMenu | null>(
-        () => getActiveMenu()
-    );
+    const [activeMenu, setActiveMenuState] = useState<WorkoutMenu | null>(null);
+
+    useEffect(() => {
+        setActiveMenuState(getActiveMenu());
+    }, []);
     const {
         currentSet,
         currentStepIndex,
