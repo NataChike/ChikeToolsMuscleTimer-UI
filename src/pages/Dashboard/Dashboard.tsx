@@ -8,7 +8,7 @@ import {
     getActiveMenu,
     type WorkoutMenu,
 } from "../../utils/menuStorage";
-import AdsenseLoader from "../../components/AdsenseLoader";
+// import AdsenseLoader from "../../components/AdsenseLoader";
 
 import "./Dashboard.css";
 
@@ -75,7 +75,9 @@ export default function Dashboard() {
 
     return (
         <>
+        {/*
             <AdsenseLoader />
+            */}
             <div className="dashboard py-4">
                 {/* =========================
                     ページ概要
